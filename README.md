@@ -57,9 +57,11 @@ yarn add effcss
 
 ## CSS types & TS autocompletion
 
-By default EffCSS is permissive: styles accept any object. To enable strict CSS-typing (autocompletion + validation of invalid values), define `EffCSS.Properties` once in your project via global namespace augmentation.
+EffCSS ships with built-in autocompletion for CSS properties, so every style rule is typed out of the box.
 
-For example, you can install [`csstype`](https://www.npmjs.com/package/csstype)
+> **Note:** autocompletion suggests property names but does **not** catch typos. Style rules accept arbitrary keys (nested selectors, custom properties), so a misspelled property name is not reported as an error — this removes strict constraints but requires greater attention on your part.
+
+If you want to add your own properties or extend the built-in set — for example with the full [`csstype`](https://www.npmjs.com/package/csstype) definitions — define `EffCSS.Properties` once in your project via global namespace augmentation:
 
 ```sh
 npm i -D csstype
@@ -80,7 +82,7 @@ declare global {
 export {};
 ```
 
-Now every style rule gets full TS autocompletion for CSS properties.
+Now every style rule gets full `csstype` autocompletion.
 
 ## Principles
 

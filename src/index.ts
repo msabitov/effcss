@@ -1,5 +1,154 @@
 declare global {
     namespace EffCSS {
+        type XY = 'X' | 'Y' | '';
+        type VSide = 'Bottom' | 'Top';
+        type HSide = 'Left' | 'Right';
+        type Rect = VSide | HSide;
+        type LDir = 'Block' | 'Inline';
+        type LSide = 'End' | 'Start';
+        type LSideOpt = '' | LSide;
+        type LPart = `${LDir}${LSideOpt}`;
+        type CSide = `${VSide}${HSide}` | `${LSide}${LSide}`;
+        type Side = '' | Rect | LPart;
+        type CSW = 'Color' | 'Style' | 'Width';
+        type SizeBox = 'Width' | 'Height' | `${LDir}Size`;
+
+        type PK =
+            | 'accentColor'
+            | `align${'Content' | 'Items' | 'Self'}`
+            | 'alignmentBaseline'
+            | 'all'
+            | `anchor${'Name' | 'Scope'}`
+            | `animation${'' | 'Composition' | 'Delay' | 'Direction' | 'Duration' | 'FillMode' | 'IteractionCount' | 'Name' | 'PlayState' | `Range${LSideOpt}` | 'Timeline' | 'TimingFunction' | ''}`
+            | 'appearance'
+            | 'aspectRatio'
+            | 'backdropFilter'
+            | 'backfaceVisibility'
+            | `background${'Clip' | 'Color' | 'Image' | 'Origin' | `Position${XY}` | `Repeat${XY}` | 'size' | ''}`
+            | `baseline${'Shift' | 'Source'}`
+            | 'blockSize'
+            | `border${`${CSide}Radius` | `${Side}${CSW | ''}` | 'Collapse' | 'Spacing' | `Image${'Outset' | 'Repeat' | 'Slice' | 'Source' | 'Width' | ''}`}`
+            | 'bottom'
+            | `box${'Align' | 'DecorationBreak' | 'Direction' | 'FlexGroup' | 'Flex' | 'Lines' | 'OrdinalGroup' | 'Orient' | 'Pack' | 'Shadow' | 'Sizing'}`
+            | `break${'After' | 'Before' | 'Inside'}`
+            | 'captionSide'
+            | `caret${'Animation' | 'Color' | 'Shape' | ''}`
+            | `clip${'Path' | 'Rule' | ''}`
+            | 'clear'
+            | `color${`Interpolation${'Filters' | ''}` | 'Scheme' | ''}`
+            | `column${'s' | 'Wrap' | 'Count' | 'Fill' | 'Gap' | 'Height' | 'Width' | 'Span' | `Rule${CSW | ''}`}`
+            | `contain${'' | `Intrinsic${SizeBox | 'Size'}`}`
+            | `container${'' | 'Name' | 'Type'}`
+            | `content${'' | 'Visibility'}`
+            | `corner${`${LDir}${LSide}` | CSide | Rect | ''}Shape`
+            | `counter${'Increment' | 'Reset' | 'Set'}`
+            | 'cursor'
+            | 'cx'
+            | 'cy'
+            | 'd'
+            | 'direction'
+            | 'display'
+            | 'dominantBaseline'
+            | 'dynamicRangeLimit'
+            | 'emptyCells'
+            | 'fieldSizing'
+            | `fill${'' | 'Rule' | 'Opacity'}`
+            | 'filter'
+            | `flex${'' | 'Wrap' | 'Shrink' | 'Grow' | 'Flow' | 'Direction' | 'Basis'}`
+            | 'float'
+            | `flood${'Color' | 'Opacity'}`
+            | `font${'' | 'Family' | 'FeatureSettings' | 'Kerning' | 'LanguageOverride' | 'OpticalSizing' | 'Palette' | `Size${'' | 'Adjust'}` | 'Smooth' | 'Stretch' | 'Style' | `Synthesis${'' | 'Weight' | 'Style' | 'SmallCaps' | 'Position'}` | `Variant${'' | 'Position' | 'Numeric' | 'Ligatures' | 'Emoji' | 'EastAsian' | 'Caps' | 'Alternates'}` | 'Width' | 'Weight' | 'VariationSettings'}`
+            | 'forcedColorAdjust'
+            | 'gap'
+            | `grid${'' | 'Area' | `Auto${'Columns' | 'Flow' | 'Rows'}` | `Template${'' | 'Rows' | 'Columns' | 'Areas'}` | `${'Row' | 'Column'}${'' | 'Start' | 'End'}`}`
+            | 'hangingPunctuation'
+            | 'height'
+            | `hyphenate${'Character' | 'LimitChars'}`
+            | 'hyphens'
+            | `image${'Resolution' | 'Rendering' | 'Orientation'}`
+            | 'initialLetter'
+            | 'inlineSize'
+            | `inset${'' | LPart}`
+            | 'interactivity'
+            | `interestDelay${'' | 'End' | 'Start'}`
+            | 'interpolateSize'
+            | 'isolation'
+            | `justify${'Self' | 'Items' | 'Content'}`
+            | 'left'
+            | 'letterSpacing'
+            | 'lightingColor'
+            | `line${`Height${'' | 'Step'}` | 'Clamp' | 'Break'}`
+            | `listStyle${'' | 'Type' | 'Position' | 'Image'}`
+            | `margin${'' | 'Trim' | Rect | LPart}`
+            | `marker${'' | 'Start' | 'End' | 'Mid'}`
+            | `mask${'' | `Border${'' | 'Width' | 'Source' | 'Slice' | 'Repeat' | 'Outset' | 'Mode'}` | 'Type' | 'Size' | 'Repeat' | 'Position' | 'Origin' | 'Mode' | 'Image' | 'Composite' | 'Clip'}`
+            | `math${'Style' | 'Shift' | 'Depth'}`
+            | `${'min' | 'max'}${SizeBox}`
+            | 'mixBlendMode'
+            | `object${'ViewBox' | 'Position' | 'Fit'}`
+            | `offset${'' | 'Rotate' | 'Position' | 'Path' | 'Distance' | 'Anchor'}`
+            | 'opacity'
+            | 'order'
+            | 'orphans'
+            | `outline${'' | CSW | 'Offset'}`
+            | `overflow${'' | XY | LDir | 'Wrap' | 'Anchor' | 'ClipMargin'}`
+            | 'overlay'
+            | `overscroll${`Behavior${'' | XY | LDir}`}`
+            | `padding${'' | Rect | LPart}`
+            | `page${'' | `Break${'After' | 'Before' | 'Inside'}`}`
+            | 'paintOrder'
+            | 'pathLength'
+            | `perspective${'' | 'Origin'}`
+            | `place${'Self' | 'Items' | 'Content'}`
+            | 'pointerEvents'
+            | `position${'' | 'Anchor' | 'Area' | 'Visibility' | `Try${'' | 'Order' | 'Fallbacks'}`}`
+            | 'printColorAdjust'
+            | 'quotes'
+            | 'r'
+            | `reading${'Flow' | 'Order'}`
+            | 'resize'
+            | 'right'
+            | 'rotate'
+            | 'rowGap'
+            | `ruby${'Position' | 'Overhang' | 'Align'}`
+            | 'rx'
+            | 'ry'
+            | 'scale'
+            | `scroll${'InitialTarget' | 'Behavior' | 'MarkerGroup' | `${'Padding' | 'Margin'}${'' | Rect | LPart}` | `Snap${'Align' | 'Stop' | 'Type'}` | 'TargetGroup' | `Timeline${'' | 'Name' | 'Axis'}`}`
+            | `scrollbar${'Color' | 'Gutter' | 'Width'}`
+            | `shape${'ImageThreshold' | 'Margin' | 'Outside' | 'Rendering'}`
+            | 'speakAs'
+            | `stop${'Color' | 'Opacity'}`
+            | `stroke${'' | 'Width' | 'Opacity' | 'Miterlimit' | 'Linejoin' | 'Linecap' | 'Dashoffset' | 'Dasharray'}`
+            | 'tabSize'
+            | 'tableLayout'
+            | `text${'Transform' | 'SpacingTrim' | 'SizeAdjust' | 'Shadow' | 'Rendering' | 'Overflow' | 'Orientation' | 'Justify' | 'Indent' | `Emphasis${'' | 'Position' | 'Style' | 'Color'}` | `Decoration${'' | 'Thickness' | 'Style' | `Skip${'' | 'Ink'}` | 'Line' | 'Inset' | 'Color'}` | 'CombineUpright' | `Box${'' | 'Trim' | 'Edge'}` | 'Autospace' | 'Anchor' | `Align${'' | 'Last'}`}`
+            | `textUnderline${'Offset' | 'Position'}`
+            | `textWrap${'' | 'Style' | 'Mode'}`
+            | 'timelineScope'
+            | 'top'
+            | 'touchAction'
+            | `transform${'' | 'Style' | 'Origin' | 'Box'}`
+            | `transition${'' | 'TimingFunction' | 'Property' | 'Duration' | 'Delay' | 'Behavior'}`
+            | 'translate'
+            | 'unicodeBidi'
+            | `user${'Select' | 'Modify'}`
+            | 'vectorEffect'
+            | 'verticalAlign'
+            | `viewTimeline${'' | 'Name' | 'Inset' | 'Axis'}`
+            | `viewTransition${'Class' | 'Name'}`
+            | 'visibility'
+            | `whiteSpace${'' | 'Collapse'}`
+            | 'widows'
+            | 'width'
+            | 'willChange'
+            | `word${'Break' | 'Spacing'}`
+            | 'writingMode'
+            | 'x'
+            | 'y'
+            | 'zIndex'
+            | 'zoom';
+
         /**
          * CSS properties
          */
@@ -7,7 +156,7 @@ declare global {
         /**
          * Style rule
          */
-        interface Rule extends Properties {
+        interface Rule extends Partial<Record<PK, string | number | undefined | string[]>>, Properties {
             [key: string]: Rule | string | number | undefined | string[];
         }
         /**

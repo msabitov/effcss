@@ -5,6 +5,20 @@ All notable changes to [EffCSS](https://github.com/msabitov/effcss) are document
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [6.1.0] - 2026-11-13
+
+### Added
+
+- lightweight core CSS properties type to enable IDE autocompletion (without requiring `csstype`)
+
+### Fixed
+
+- minor test fixes
+
+### Changed
+
+- updated the autocompletion description in the README
+
 ## [6.0.2] - 2026-11-07
 
 ### Fixed
@@ -1086,7 +1100,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-[6.0.2]: https://github.com/msabitov/effcss
+[6.1.0]: https://github.com/msabitov/effcss
+[6.0.2]: https://github.com/msabitov/effcss/commit/86ea8e60b656860ef94cf05691fa1d3d90cce6d5
 [6.0.1]: https://github.com/msabitov/effcss/commit/6cf769d5ec01e0c166caaeeb7caa54290552b58a
 [6.0.0]: https://github.com/msabitov/effcss/commit/59b972b75cf0ba9932ebf87eec0f983ab93784e4
 [5.8.0]: https://github.com/msabitov/effcss/commit/7124c683adfef16dd7a48a90e46b5273b9a782d9

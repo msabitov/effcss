@@ -329,8 +329,8 @@ describe('Server-side (SSR):', () => {
             const key = getKey();
             const ctx = context({ key });
             const disposeSymbol = (Symbol as any).dispose;
-            expect(typeof ctx[disposeSymbol]).toBe('function');
-            expect(ctx[disposeSymbol]).toBe(ctx.dispose);
+            expect(typeof (ctx as any)[disposeSymbol]).toBe('function');
+            expect((ctx as any)[disposeSymbol]).toBe(ctx.dispose);
             ctx.dispose();
             expect(getContexts()[key]).toBeUndefined();
         });
