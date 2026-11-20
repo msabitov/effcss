@@ -33,6 +33,7 @@ EffCSS is a self-confident CSS-in-TS library based only on the browser APIs. Use
 ## Links
 
 - [Docs](https://effnd.tech/css/)
+- [Article about EffCSS v6](https://effnd.hashnode.dev/effcss-v6)
 - [SourceCraft](https://sourcecraft.dev/msabitov/effcss)
 - [GitHub](https://github.com/msabitov/effcss)
 - [NPM](https://www.npmjs.com/package/effcss)

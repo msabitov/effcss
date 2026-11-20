@@ -1,4 +1,4 @@
-import { afterAll, afterEach, describe, expect, test } from 'vitest';
+import { afterAll, afterEach, describe, expect, test, vi } from 'vitest';
 import {
     variable,
     animation,
@@ -13,7 +13,8 @@ import {
     serialize,
     setConfig,
     getConfig,
-    clear
+    clear,
+    getContexts
 } from '../src/index';
 
 const EFFCSS_KEY_ATTR = 'data-effcss-key';
@@ -1449,6 +1450,26 @@ describe('Client-side', () => {
                 // context still works and the key stays claimed
                 expect(ctx.className(() => ({ padding: '8px' }))()).toBe(`${key}_6-0`);
                 expect(ctx.serialize()).toContain(`${key}_6-0`);
+            });
+
+            test('if context WeakRef is empty then it is not in `getContexts()` output' , () => {
+                let isRemoved = false;
+                class MockWeakRef {
+                    target = undefined;
+                    constructor(target: any) {
+                        this.target = target;
+                    }
+                    deref() {
+                        return isRemoved ? undefined : this.target;
+                    }
+                };
+                vi.stubGlobal('WeakRef', MockWeakRef);
+                const key = getKey();
+                createCtx({ key });
+                expect(getContexts()[key]).toBeDefined();
+                // emulating the garbage collector work
+                isRemoved = true;
+                expect(getContexts()[key]).toBeUndefined();
             });
 
             describe('hydration', () => {

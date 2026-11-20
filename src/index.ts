@@ -1,46 +1,59 @@
 declare global {
     namespace EffCSS {
         type XY = 'X' | 'Y' | '';
-        type VSide = 'Bottom' | 'Top';
-        type HSide = 'Left' | 'Right';
-        type Rect = VSide | HSide;
-        type LDir = 'Block' | 'Inline';
-        type LSide = 'End' | 'Start';
-        type LSideOpt = '' | LSide;
-        type LPart = `${LDir}${LSideOpt}`;
-        type CSide = `${VSide}${HSide}` | `${LSide}${LSide}`;
-        type Side = '' | Rect | LPart;
-        type CSW = 'Color' | 'Style' | 'Width';
-        type SizeBox = 'Width' | 'Height' | `${LDir}Size`;
-
+        type VS = 'Bottom' | 'Top';
+        type HS = 'Left' | 'Right';
+        type Rect = VS | HS;
+        type LD = 'Block' | 'Inline';
+        type LS = 'Start' | 'End';
+        type LSO = '' | LS;
+        type LP = `${LD}${LSO}`;
+        type CSide = `${VS}${HS}` | `${LS}${LS}`;
+        type Side = '' | Rect | LP;
+        type A = 'Anchor';
+        type C = 'Color';
+        type S = 'Style';
+        type P = 'Position';
+        type O = 'Opacity';
+        type G = 'Origin';
+        type W = 'Width';
+        type H = 'Height';
+        type N = 'Name';
+        type V = 'Visibility';
+        type CSW = C | S | W;
+        type TP = 'Delay' | 'Duration' | 'TimingFunction';
+        type SB = W | H | `${LD}Size`;
+        type CIS = 'Content' | 'Items' | 'Self';
+        type ABI = 'After' | 'Before' | 'Inside';
+        type SSRO = 'Source' | 'Slice' | 'Repeat' | 'Outset'; 
         type PK =
             | 'accentColor'
-            | `align${'Content' | 'Items' | 'Self'}`
+            | `align${CIS}`
             | 'alignmentBaseline'
             | 'all'
-            | `anchor${'Name' | 'Scope'}`
-            | `animation${'' | 'Composition' | 'Delay' | 'Direction' | 'Duration' | 'FillMode' | 'IteractionCount' | 'Name' | 'PlayState' | `Range${LSideOpt}` | 'Timeline' | 'TimingFunction' | ''}`
+            | `anchor${N | 'Scope'}`
+            | `animation${'' | TP | 'Composition'| 'Direction' | 'FillMode' | 'IteractionCount' | N | 'PlayState' | `Range${LSO}` | 'Timeline' | ''}`
             | 'appearance'
             | 'aspectRatio'
             | 'backdropFilter'
-            | 'backfaceVisibility'
-            | `background${'Clip' | 'Color' | 'Image' | 'Origin' | `Position${XY}` | `Repeat${XY}` | 'size' | ''}`
+            | `backface${V}`
+            | `background${'Clip' | C | 'Image' | G | `${P}${XY}` | `Repeat${XY}` | 'size' | ''}`
             | `baseline${'Shift' | 'Source'}`
             | 'blockSize'
-            | `border${`${CSide}Radius` | `${Side}${CSW | ''}` | 'Collapse' | 'Spacing' | `Image${'Outset' | 'Repeat' | 'Slice' | 'Source' | 'Width' | ''}`}`
+            | `border${`${CSide}Radius` | `${Side}${CSW | ''}` | 'Collapse' | 'Spacing' | `Image${SSRO | W | ''}`}`
             | 'bottom'
             | `box${'Align' | 'DecorationBreak' | 'Direction' | 'FlexGroup' | 'Flex' | 'Lines' | 'OrdinalGroup' | 'Orient' | 'Pack' | 'Shadow' | 'Sizing'}`
-            | `break${'After' | 'Before' | 'Inside'}`
+            | `break${ABI}`
             | 'captionSide'
-            | `caret${'Animation' | 'Color' | 'Shape' | ''}`
+            | `caret${'Animation' | C | 'Shape' | ''}`
             | `clip${'Path' | 'Rule' | ''}`
             | 'clear'
             | `color${`Interpolation${'Filters' | ''}` | 'Scheme' | ''}`
-            | `column${'s' | 'Wrap' | 'Count' | 'Fill' | 'Gap' | 'Height' | 'Width' | 'Span' | `Rule${CSW | ''}`}`
-            | `contain${'' | `Intrinsic${SizeBox | 'Size'}`}`
-            | `container${'' | 'Name' | 'Type'}`
-            | `content${'' | 'Visibility'}`
-            | `corner${`${LDir}${LSide}` | CSide | Rect | ''}Shape`
+            | `column${'s' | 'Wrap' | 'Count' | 'Fill' | 'Gap' | H | W | 'Span' | `Rule${CSW | ''}`}`
+            | `contain${'' | `Intrinsic${SB | 'Size'}`}`
+            | `container${'' | N | 'Type'}`
+            | `content${'' | V}`
+            | `corner${`${LD}${LS}` | CSide | Rect | ''}Shape`
             | `counter${'Increment' | 'Reset' | 'Set'}`
             | 'cursor'
             | 'cx'
@@ -52,15 +65,15 @@ declare global {
             | 'dynamicRangeLimit'
             | 'emptyCells'
             | 'fieldSizing'
-            | `fill${'' | 'Rule' | 'Opacity'}`
+            | `fill${'' | 'Rule' | O}`
             | 'filter'
             | `flex${'' | 'Wrap' | 'Shrink' | 'Grow' | 'Flow' | 'Direction' | 'Basis'}`
             | 'float'
-            | `flood${'Color' | 'Opacity'}`
-            | `font${'' | 'Family' | 'FeatureSettings' | 'Kerning' | 'LanguageOverride' | 'OpticalSizing' | 'Palette' | `Size${'' | 'Adjust'}` | 'Smooth' | 'Stretch' | 'Style' | `Synthesis${'' | 'Weight' | 'Style' | 'SmallCaps' | 'Position'}` | `Variant${'' | 'Position' | 'Numeric' | 'Ligatures' | 'Emoji' | 'EastAsian' | 'Caps' | 'Alternates'}` | 'Width' | 'Weight' | 'VariationSettings'}`
+            | `flood${C | O}`
+            | `font${'' | 'Family' | 'FeatureSettings' | 'Kerning' | 'LanguageOverride' | 'OpticalSizing' | 'Palette' | `Size${'' | 'Adjust'}` | 'Smooth' | 'Stretch' | S | `Synthesis${'' | 'Weight' | S | 'SmallCaps' | P}` | `Variant${'' | P | 'Numeric' | 'Ligatures' | 'Emoji' | 'EastAsian' | 'Caps' | 'Alternates'}` | W | 'Weight' | 'VariationSettings'}`
             | 'forcedColorAdjust'
             | 'gap'
-            | `grid${'' | 'Area' | `Auto${'Columns' | 'Flow' | 'Rows'}` | `Template${'' | 'Rows' | 'Columns' | 'Areas'}` | `${'Row' | 'Column'}${'' | 'Start' | 'End'}`}`
+            | `grid${'' | 'Area' | `Auto${'Columns' | 'Flow' | 'Rows'}` | `Template${'' | 'Rows' | 'Columns' | 'Areas'}` | `${'Row' | 'Column'}${LSO}`}`
             | 'hangingPunctuation'
             | 'height'
             | `hyphenate${'Character' | 'LimitChars'}`
@@ -68,40 +81,40 @@ declare global {
             | `image${'Resolution' | 'Rendering' | 'Orientation'}`
             | 'initialLetter'
             | 'inlineSize'
-            | `inset${'' | LPart}`
+            | `inset${'' | LP}`
             | 'interactivity'
-            | `interestDelay${'' | 'End' | 'Start'}`
+            | `interestDelay${LSO}`
             | 'interpolateSize'
             | 'isolation'
-            | `justify${'Self' | 'Items' | 'Content'}`
+            | `justify${CIS}`
             | 'left'
             | 'letterSpacing'
             | 'lightingColor'
-            | `line${`Height${'' | 'Step'}` | 'Clamp' | 'Break'}`
-            | `listStyle${'' | 'Type' | 'Position' | 'Image'}`
-            | `margin${'' | 'Trim' | Rect | LPart}`
-            | `marker${'' | 'Start' | 'End' | 'Mid'}`
-            | `mask${'' | `Border${'' | 'Width' | 'Source' | 'Slice' | 'Repeat' | 'Outset' | 'Mode'}` | 'Type' | 'Size' | 'Repeat' | 'Position' | 'Origin' | 'Mode' | 'Image' | 'Composite' | 'Clip'}`
-            | `math${'Style' | 'Shift' | 'Depth'}`
-            | `${'min' | 'max'}${SizeBox}`
+            | `line${`${H}${'' | 'Step'}` | 'Clamp' | 'Break'}`
+            | `listStyle${'' | 'Type' | P | 'Image'}`
+            | `margin${'' | 'Trim' | Rect | LP}`
+            | `marker${LSO | 'Mid'}`
+            | `mask${'' | `Border${'' | W | SSRO | 'Mode'}` | 'Type' | 'Size' | 'Repeat' | P | G | 'Mode' | 'Image' | 'Composite' | 'Clip'}`
+            | `math${S | 'Shift' | 'Depth'}`
+            | `${'min' | 'max'}${SB}`
             | 'mixBlendMode'
-            | `object${'ViewBox' | 'Position' | 'Fit'}`
-            | `offset${'' | 'Rotate' | 'Position' | 'Path' | 'Distance' | 'Anchor'}`
+            | `object${'ViewBox' | P | 'Fit'}`
+            | `offset${'' | 'Rotate' | P | 'Path' | 'Distance' | A}`
             | 'opacity'
             | 'order'
             | 'orphans'
             | `outline${'' | CSW | 'Offset'}`
-            | `overflow${'' | XY | LDir | 'Wrap' | 'Anchor' | 'ClipMargin'}`
+            | `overflow${'' | XY | LD | 'Wrap' | A | 'ClipMargin'}`
             | 'overlay'
-            | `overscroll${`Behavior${'' | XY | LDir}`}`
-            | `padding${'' | Rect | LPart}`
-            | `page${'' | `Break${'After' | 'Before' | 'Inside'}`}`
+            | `overscroll${`Behavior${'' | XY | LD}`}`
+            | `padding${'' | Rect | LP}`
+            | `page${'' | `Break${ABI}`}`
             | 'paintOrder'
             | 'pathLength'
-            | `perspective${'' | 'Origin'}`
-            | `place${'Self' | 'Items' | 'Content'}`
+            | `perspective${'' | G}`
+            | `place${CIS}`
             | 'pointerEvents'
-            | `position${'' | 'Anchor' | 'Area' | 'Visibility' | `Try${'' | 'Order' | 'Fallbacks'}`}`
+            | `position${'' | A | 'Area' | V | `Try${'' | 'Order' | 'Fallbacks'}`}`
             | 'printColorAdjust'
             | 'quotes'
             | 'r'
@@ -110,33 +123,33 @@ declare global {
             | 'right'
             | 'rotate'
             | 'rowGap'
-            | `ruby${'Position' | 'Overhang' | 'Align'}`
+            | `ruby${P | 'Overhang' | 'Align'}`
             | 'rx'
             | 'ry'
             | 'scale'
-            | `scroll${'InitialTarget' | 'Behavior' | 'MarkerGroup' | `${'Padding' | 'Margin'}${'' | Rect | LPart}` | `Snap${'Align' | 'Stop' | 'Type'}` | 'TargetGroup' | `Timeline${'' | 'Name' | 'Axis'}`}`
-            | `scrollbar${'Color' | 'Gutter' | 'Width'}`
+            | `scroll${'InitialTarget' | 'Behavior' | 'MarkerGroup' | `${'Padding' | 'Margin'}${'' | Rect | LP}` | `Snap${'Align' | 'Stop' | 'Type'}` | 'TargetGroup' | `Timeline${'' | N | 'Axis'}`}`
+            | `scrollbar${C | 'Gutter' | W}`
             | `shape${'ImageThreshold' | 'Margin' | 'Outside' | 'Rendering'}`
             | 'speakAs'
-            | `stop${'Color' | 'Opacity'}`
-            | `stroke${'' | 'Width' | 'Opacity' | 'Miterlimit' | 'Linejoin' | 'Linecap' | 'Dashoffset' | 'Dasharray'}`
+            | `stop${C | O}`
+            | `stroke${'' | W | O | 'Miterlimit' | 'Linejoin' | 'Linecap' | 'Dashoffset' | 'Dasharray'}`
             | 'tabSize'
             | 'tableLayout'
-            | `text${'Transform' | 'SpacingTrim' | 'SizeAdjust' | 'Shadow' | 'Rendering' | 'Overflow' | 'Orientation' | 'Justify' | 'Indent' | `Emphasis${'' | 'Position' | 'Style' | 'Color'}` | `Decoration${'' | 'Thickness' | 'Style' | `Skip${'' | 'Ink'}` | 'Line' | 'Inset' | 'Color'}` | 'CombineUpright' | `Box${'' | 'Trim' | 'Edge'}` | 'Autospace' | 'Anchor' | `Align${'' | 'Last'}`}`
-            | `textUnderline${'Offset' | 'Position'}`
-            | `textWrap${'' | 'Style' | 'Mode'}`
+            | `text${'Transform' | 'SpacingTrim' | 'SizeAdjust' | 'Shadow' | 'Rendering' | 'Overflow' | 'Orientation' | 'Justify' | 'Indent' | `Emphasis${'' | P | S | C}` | `Decoration${'' | 'Thickness' | S | `Skip${'' | 'Ink'}` | 'Line' | 'Inset' | C}` | 'CombineUpright' | `Box${'' | 'Trim' | 'Edge'}` | 'Autospace' | A | `Align${'' | 'Last'}`}`
+            | `textUnderline${'Offset' | P}`
+            | `textWrap${'' | S | 'Mode'}`
             | 'timelineScope'
             | 'top'
             | 'touchAction'
-            | `transform${'' | 'Style' | 'Origin' | 'Box'}`
-            | `transition${'' | 'TimingFunction' | 'Property' | 'Duration' | 'Delay' | 'Behavior'}`
+            | `transform${'' | S | G | 'Box'}`
+            | `transition${'' | TP | 'Property' | 'Behavior'}`
             | 'translate'
             | 'unicodeBidi'
             | `user${'Select' | 'Modify'}`
             | 'vectorEffect'
             | 'verticalAlign'
-            | `viewTimeline${'' | 'Name' | 'Inset' | 'Axis'}`
-            | `viewTransition${'Class' | 'Name'}`
+            | `viewTimeline${'' | N | 'Inset' | 'Axis'}`
+            | `viewTransition${'Class' | N}`
             | 'visibility'
             | `whiteSpace${'' | 'Collapse'}`
             | 'widows'
@@ -148,7 +161,7 @@ declare global {
             | 'y'
             | 'zIndex'
             | 'zoom';
-
+        type PV = string | number | undefined | string[];
         /**
          * CSS properties
          */
@@ -156,8 +169,8 @@ declare global {
         /**
          * Style rule
          */
-        interface Rule extends Partial<Record<PK, string | number | undefined | string[]>>, Properties {
-            [key: string]: Rule | string | number | undefined | string[];
+        interface Rule extends Partial<Record<PK, PV>>, Properties {
+            [key: string]: Rule | PV;
         }
         /**
          * Complex styles

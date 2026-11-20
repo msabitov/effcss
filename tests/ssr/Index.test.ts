@@ -21,6 +21,12 @@ describe('Server-side (SSR):', () => {
         counter = 0;
     });
 
+    describe(`before global provider created`, () => {
+        test('serialize returns empty string', () => {
+            expect(serialize()).toBe('');
+        });
+    });
+
     describe('getConfig / setConfig', () => {
         const key = getKey();
 
