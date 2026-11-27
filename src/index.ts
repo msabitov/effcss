@@ -468,7 +468,7 @@ const T_CLASS = 6;
 const T_CUSTOM = 7;
 const T_ORDER = [T_LAYER, T_FONT, T_VARIABLE, T_ANIMATION, T_CONTAINER, T_ID, T_CLASS, T_CUSTOM];
 const TOKEN_GUARD = /_[0-7]-[0-9a-z]+/;
-const SELECTOR_PREFIX = {
+const SELECTOR_PREFIX: Record<string, string> = {
     [T_ID]: '#',
     [T_CLASS]: '.'
 };
@@ -518,18 +518,9 @@ const SHORT_SYNTAX = [
 ];
 // derived value and utils
 const isObject = (val: any) => val !== null && typeof val === 'object';
-const tokenPrefix = (key: string, type: number) => `${key}_${type}-`;
-const makeReplacers = (key: string) => {
-    const id = tokenPrefix(key, T_ID);
-    const cls = tokenPrefix(key, T_CLASS);
-    return {
-        in: { id, cls },
-        out: {
-            id: SELECTOR_PREFIX[T_ID] + id,
-            cls: SELECTOR_PREFIX[T_CLASS] + cls
-        }
-    };
-};
+// escape a context key so it can be embedded into a RegExp source
+const escapeRe = (str: string) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const makeReplacers = (key: string) => new RegExp(`${escapeRe(key)}_(${T_ID}|${T_CLASS})-`, 'g');
 const kebabCache = new Map<string, string>();
 const kebabCase = (str: string): string => {
     let k = kebabCache.get(str);
@@ -623,8 +614,8 @@ class StyleProvider {
     static ctxRegistry: Record<string, WeakRef<Context>> = {};
     // context key
     key = DEFAULT_KEY;
-    // selector tokens replacers
-    replacers = makeReplacers(DEFAULT_KEY);
+    // selector tokens regexp
+    replacers: RegExp = makeReplacers(DEFAULT_KEY);
     // if context disposed
     disposed = false;
     // server rules counters
@@ -655,9 +646,8 @@ class StyleProvider {
      * Replace all selector tokens with correct prefixes
      */
     replaceSelectors = (cssText: string): string => {
-        return cssText
-            .replaceAll(this.replacers.in.id, this.replacers.out.id)
-            .replaceAll(this.replacers.in.cls, this.replacers.out.cls);
+        const regexp = this.replacers;
+        return cssText.replace(regexp, (match, type: string) => SELECTOR_PREFIX[type] + match);
     };
 
     /**

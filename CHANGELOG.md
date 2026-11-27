@@ -5,6 +5,13 @@ All notable changes to [EffCSS](https://github.com/msabitov/effcss) are document
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [6.1.2] - 2026-11-27
+
+### Fixed
+
+- internal `replaceSelectors` utility now replaces id and class tokens in a single regexp pass, this speeds up the checking of object args
+- minor README edits
+
 ## [6.1.1] - 2026-11-20
 
 ### Added
@@ -1111,7 +1118,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-[6.1.1]: https://github.com/msabitov/effcss
+[6.1.2]: https://github.com/msabitov/effcss
+[6.1.1]: https://github.com/msabitov/effcss/commit/3fa2c8417bbff81e79aadeb4dd5ad61d5cab591d
 [6.1.0]: https://github.com/msabitov/effcss/commit/33e77e766a0ea3b49ee1a7a4d413c6d9996cec17
 [6.0.2]: https://github.com/msabitov/effcss/commit/86ea8e60b656860ef94cf05691fa1d3d90cce6d5
 [6.0.1]: https://github.com/msabitov/effcss/commit/6cf769d5ec01e0c166caaeeb7caa54290552b58a

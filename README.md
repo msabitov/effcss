@@ -26,8 +26,8 @@ EffCSS is a self-confident CSS-in-TS library based only on the browser APIs. Use
 - framework agnostic,
 - small and tree-shakeable,
 - lazy by default,
-- native CSS nesting,
-- selectors isolation and minification out of the box,
+- based on native CSS nesting,
+- provides selectors isolation and minification out of the box,
 - compatible with any rendering (CSR, SSR, SSG).
 
 ## Links
@@ -37,7 +37,7 @@ EffCSS is a self-confident CSS-in-TS library based only on the browser APIs. Use
 - [SourceCraft](https://sourcecraft.dev/msabitov/effcss)
 - [GitHub](https://github.com/msabitov/effcss)
 - [NPM](https://www.npmjs.com/package/effcss)
-- [vite-plugin-effcss (v2)](https://www.npmjs.com/package/vite-plugin-effcss) - CSR tool injecting generated CSS into HTML. It allows to eliminate FOUC and speed up the first rendering due to style hydration just like for SSR/SSG.
+- [vite-plugin-effcss (v2)](https://www.npmjs.com/package/vite-plugin-effcss) - CSR tool injecting generated CSS into HTML, that allows to eliminate FOUC and speed up the first rendering due to style hydration.
 
 ## Installation
 
@@ -54,7 +54,7 @@ pnpm add effcss
 yarn add effcss
 ```
 
-> **Note:** EffCSS is **ESM-only** — it ships a single ES module build and does not provide a CommonJS/`require` entry.
+> **Note:** EffCSS is **ESM-only**.
 
 ## CSS types & TS autocompletion
 
@@ -85,19 +85,11 @@ export {};
 
 Now every style rule gets full `csstype` autocompletion.
 
-## Principles
-
-EffCSS is built on a few simple ideas that stay consistent across every utility:
-
-- **Lazy by default.** Styles are materialized only when a resolver is first used (`resolver()` or `resolver + ''`). If a rule references other tokens, wrap it in a function `() => ({...})` so it stays lazy.
-- **Native CSS nesting.** Style objects support nested selectors out of the box — `&` refers to the current selector, so pseudo-classes, attributes, children and combinators are just nested keys.
-- **Tree-shakeable.** Each utility is a standalone export; importing only what you need keeps the bundle small.
-
 ## Usage
 
 ### Selectors
 
-`id` and `className` return a **selector resolver**. Call it to materialize the unique token, or coerce it to a string — both give the same result:
+`id` and `className` return a **selector resolver**. Call it or coerce it to a string to materialize the unique token — both give the same result:
 
 ```ts
 import { id, className } from 'effcss';
@@ -149,11 +141,11 @@ broken(); // TypeError
 className(() => ({ padding: size() }));
 ```
 
-The definition itself stays pure — the error is raised when the resolver is first called or coerced to a string. This keeps `/*#__PURE__*/` honest, so unused style definitions are tree-shaken away instead of crashing the module.
+The error is raised when the resolver is first called or coerced to a string. This keeps `/*#__PURE__*/` honest, so unused style definitions are tree-shaken away instead of crashing the module.
 
-The guard is key-agnostic: it matches the token shape, not a particular context key, so a token from another context (or from the global one) is reported as well.
+The guard matches the token shape, not a particular context key, so a token from another context (or from the global one) is reported as well.
 
-The check is based on the token shape (`<key>_<type>-<counter>`), so a value that merely looks like a token is a false positive. Use the function form for such values:
+A value that merely looks like a token (`<key>_<type>-<counter>`) is a false positive. Use the function form for such values:
 
 ```ts
 // ❌ false positive: `_1-x` looks like a token
