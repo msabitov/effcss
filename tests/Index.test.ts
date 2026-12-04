@@ -327,6 +327,40 @@ describe('Client-side', () => {
                 expect(serialize()).toContain(`.${token} { color: red; }`);
             });
 
+            test('function form resolver runs once across modifiers', () => {
+                const spy = vi.fn(() => ({ color: 'red' }));
+                const myCls = className(spy);
+                expect(spy).toHaveBeenCalledTimes(0);
+                myCls();
+                expect(spy).toHaveBeenCalledTimes(1);
+                myCls(':hover');
+                myCls('@media (max-width: 700px)');
+                expect(spy).toHaveBeenCalledTimes(1);
+            });
+
+            test('function form returning an empty object also runs once', () => {
+                const spy = vi.fn(() => ({}));
+                const myCls = className(spy);
+                expect(spy).toHaveBeenCalledTimes(0);
+                myCls();
+                expect(spy).toHaveBeenCalledTimes(1);
+                myCls(':hover');
+                myCls('@media (max-width: 700px)');
+                expect(spy).toHaveBeenCalledTimes(1);
+            });
+
+            test('prototype names as modifiers yield tokens, not inherited members', () => {
+                const myCls = className(() => ({ color: 'red' }));
+                const baseToken = myCls();
+                for (const name of ['constructor', 'toString', '__proto__', 'valueOf']) {
+                    const token = myCls(name);
+                    expect(typeof token).toBe('string');
+                    expect(token).toContain(`${defGlobalKey}_6-`);
+                    expect(token).not.toBe(baseToken);
+                    expect(serialize()).toContain(`.${token}${name} { color: red; }`);
+                }
+            });
+
             test('hydration reuses existing stylesheet', () => {
                 document.head.insertAdjacentHTML(
                     'beforeend',
@@ -1410,6 +1444,13 @@ describe('Client-side', () => {
                 const key = getKey();
                 createCtx({ key });
                 expect(() => context({ key })).toThrow(/already in use/);
+            });
+
+            test('prototype names are not treated as claimed keys', () => {
+                for (const key of ['constructor', 'toString', 'valueOf']) {
+                    const ctx = createCtx({ key });
+                    expect(ctx.getConfig()).toEqual({ key });
+                }
             });
 
             test('dispose releases the key', () => {

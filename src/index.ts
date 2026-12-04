@@ -611,7 +611,7 @@ const checkForSideEffects = (cssContent: string, kind: string): TypeError | null
 
 class StyleProvider {
     // registry of live contexts refs
-    static ctxRegistry: Record<string, WeakRef<Context>> = {};
+    static ctxRegistry: Record<string, WeakRef<Context>> = Object.create(null);
     // context key
     key = DEFAULT_KEY;
     // selector tokens regexp
@@ -751,7 +751,7 @@ const configureProvider = (provider: StyleProvider, config: Settings): void => {
     // key may be claimed by the global provider or by an existing context
     if (
         (globalProvider && globalProvider !== provider && globalProvider.key === key) ||
-        key in StyleProvider.ctxRegistry
+        Object.hasOwn(StyleProvider.ctxRegistry, key)
     )
         throw new Error(`${LIBRARY}: key "${key}" is already in use by another context.`);
     provider.key = key;
@@ -789,17 +789,15 @@ const createSelector = (
     getProvider: GetProvider,
     { rule, type }: { type: typeof T_ID | typeof T_CLASS; rule: object }
 ) => {
-    let cssResolver: Function;
     let sideEffectError: TypeError | null = null;
+    let cssContent: string | null = null;
     if (typeof rule !== 'function') {
-        const cssContent = parseStyles(rule);
+        cssContent = parseStyles(rule);
         sideEffectError = checkForSideEffects(cssContent, 'rule');
-        cssResolver = () => cssContent;
-    } else {
-        cssResolver = () => parseStyles(rule());
     }
+    const cssResolver = () => cssContent ?? (cssContent = parseStyles((rule as () => EffCSS.Rule)()));
     // cache tokens per modifier
-    const modCache = {} as Record<string, string>;
+    const modCache: Record<string, string> = Object.create(null);
     const realize = (...modifiers: string[]) => {
         if (sideEffectError) throw sideEffectError;
         const key = modifiers.join('');
