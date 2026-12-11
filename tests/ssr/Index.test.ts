@@ -68,6 +68,7 @@ describe('Server-side (SSR):', () => {
             const ctx = context({ key });
             let html = ctx.serialize();
             expect(html).not.toContain(`<style data-effcss-key="${key}-2" data-effcss-count="1">`);
+            expect(ctx + '').toBe(html);
 
             const size = ctx.variable('12px');
             size();
@@ -75,6 +76,7 @@ describe('Server-side (SSR):', () => {
             expect(html).toContain(`<style data-effcss-key="${key}-2" data-effcss-count="1">`);
             expect(html).toContain(`@property --${key}_2-0`);
             expect(html).not.toContain(`<style data-effcss-key="${key}-3" data-effcss-count="1">`);
+            expect(ctx + '').toBe(html);
 
             const anim = ctx.animation({ from: { opacity: '0' }, to: { opacity: '1' } });
             anim();
@@ -82,6 +84,7 @@ describe('Server-side (SSR):', () => {
             expect(html).toContain(`<style data-effcss-key="${key}-3" data-effcss-count="1">`);
             expect(html).toContain(`@keyframes ${key}_3-0`);
             expect(html).not.toContain(`<style data-effcss-key="${key}-6" data-effcss-count="1">`);
+            expect(ctx + '').toBe(html);
 
             const base = ctx.className(() => ({ padding: '4px' }));
             base();
@@ -89,6 +92,7 @@ describe('Server-side (SSR):', () => {
             expect(html).toContain(`<style data-effcss-key="${key}-6" data-effcss-count="1">`);
             expect(html).toContain(`.${key}_6-0`);
             expect(html).not.toContain(`<style data-effcss-key="${key}-5" data-effcss-count="1">`);
+            expect(ctx + '').toBe(html);
 
             const { utils, spec } = ctx.layers(['utils', 'spec']);
             utils();
@@ -96,6 +100,7 @@ describe('Server-side (SSR):', () => {
             expect(html).toContain(`<style data-effcss-key="${key}-0" data-effcss-count="2">`);
             expect(html).toContain(`@layer ${key}_0-0, ${key}_0-1;`);
             expect(html).not.toContain(`<style data-effcss-key="${key}-1" data-effcss-count="1">`);
+            expect(ctx + '').toBe(html);
 
             const fontFamily = ctx.font({ src: 'url("x.woff2")' });
             fontFamily();
@@ -103,6 +108,7 @@ describe('Server-side (SSR):', () => {
             expect(html).toContain(`<style data-effcss-key="${key}-1" data-effcss-count="1">`);
             expect(html).toContain('@font-face');
             expect(html).not.toContain(`<style data-effcss-key="${key}-4" data-effcss-count="1">`);
+            expect(ctx + '').toBe(html);
 
             const id = ctx.id(() => ({ color: 'red' }));
             id();
@@ -110,16 +116,19 @@ describe('Server-side (SSR):', () => {
             expect(html).toContain(`<style data-effcss-key="${key}-5" data-effcss-count="1">`);
             expect(html).toContain(`#${key}_5-0`);
             expect(html).not.toContain(`<style data-effcss-key="${key}-7" data-effcss-count="1">`);
+            expect(ctx + '').toBe(html);
 
             const custom = ctx.style(() => ({ body: { padding: '1rem' } }));
             custom();
             html = ctx.serialize();
             expect(html).toContain(`<style data-effcss-key="${key}-7" data-effcss-count="1">`);
             expect(html).toContain('body{padding:1rem;}');
+            expect(ctx + '').toBe(html);
 
             const inlineSize = ctx.container('inline-size');
             inlineSize();
             expect(html).toEqual(ctx.serialize());
+            expect(ctx + '').toBe(html);
         });
 
         test('variable set() updates the serialized @property rule', () => {

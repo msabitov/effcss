@@ -5,6 +5,17 @@ All notable changes to [EffCSS](https://github.com/msabitov/effcss) are document
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [6.1.4] - 2026-12-11
+
+### Fixed
+
+- implicit context serialization via `Symbol.toPrimitive` was missing and has been restored (tests updated)
+
+### Changed
+
+- minor types adjustments
+- simplified the size benchmark script
+
 ## [6.1.3] - 2026-12-04
 
 ### Fixed
@@ -1125,7 +1136,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-[6.1.3]: https://github.com/msabitov/effcss
+[6.1.4]: https://github.com/msabitov/effcss
+[6.1.3]: https://github.com/msabitov/effcss/commit/9fc1cd19462bed27d5d9e02cd4f5718ffdc640b5
 [6.1.2]: https://github.com/msabitov/effcss/commit/06534d6da36be3068bd3f61e23aca68c0c313931
 [6.1.1]: https://github.com/msabitov/effcss/commit/3fa2c8417bbff81e79aadeb4dd5ad61d5cab591d
 [6.1.0]: https://github.com/msabitov/effcss/commit/33e77e766a0ea3b49ee1a7a4d413c6d9996cec17

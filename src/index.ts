@@ -11,7 +11,10 @@ declare global {
         type CSide = `${VS}${HS}` | `${LS}${LS}`;
         type Side = '' | Rect | LP;
         type A = 'Anchor';
+        type B = 'Behavior';
         type C = 'Color';
+        type D = 'Direction';
+        type L = 'Align';
         type S = 'Style';
         type P = 'Position';
         type O = 'Opacity';
@@ -27,12 +30,12 @@ declare global {
         type ABI = 'After' | 'Before' | 'Inside';
         type SSRO = 'Source' | 'Slice' | 'Repeat' | 'Outset'; 
         type PK =
-            | 'accentColor'
+            | `accent${C}`
             | `align${CIS}`
             | 'alignmentBaseline'
             | 'all'
             | `anchor${N | 'Scope'}`
-            | `animation${'' | TP | 'Composition'| 'Direction' | 'FillMode' | 'IteractionCount' | N | 'PlayState' | `Range${LSO}` | 'Timeline' | ''}`
+            | `animation${'' | TP | 'Composition'| D | 'FillMode' | 'IteractionCount' | N | 'PlayState' | `Range${LSO}` | 'Timeline' | ''}`
             | 'appearance'
             | 'aspectRatio'
             | 'backdropFilter'
@@ -42,7 +45,7 @@ declare global {
             | 'blockSize'
             | `border${`${CSide}Radius` | `${Side}${CSW | ''}` | 'Collapse' | 'Spacing' | `Image${SSRO | W | ''}`}`
             | 'bottom'
-            | `box${'Align' | 'DecorationBreak' | 'Direction' | 'FlexGroup' | 'Flex' | 'Lines' | 'OrdinalGroup' | 'Orient' | 'Pack' | 'Shadow' | 'Sizing'}`
+            | `box${L | 'DecorationBreak' | D | 'FlexGroup' | 'Flex' | 'Lines' | 'OrdinalGroup' | 'Orient' | 'Pack' | 'Shadow' | 'Sizing'}`
             | `break${ABI}`
             | 'captionSide'
             | `caret${'Animation' | C | 'Shape' | ''}`
@@ -67,7 +70,7 @@ declare global {
             | 'fieldSizing'
             | `fill${'' | 'Rule' | O}`
             | 'filter'
-            | `flex${'' | 'Wrap' | 'Shrink' | 'Grow' | 'Flow' | 'Direction' | 'Basis'}`
+            | `flex${'' | 'Wrap' | 'Shrink' | 'Grow' | 'Flow' | D | 'Basis'}`
             | 'float'
             | `flood${C | O}`
             | `font${'' | 'Family' | 'FeatureSettings' | 'Kerning' | 'LanguageOverride' | 'OpticalSizing' | 'Palette' | `Size${'' | 'Adjust'}` | 'Smooth' | 'Stretch' | S | `Synthesis${'' | 'Weight' | S | 'SmallCaps' | P}` | `Variant${'' | P | 'Numeric' | 'Ligatures' | 'Emoji' | 'EastAsian' | 'Caps' | 'Alternates'}` | W | 'Weight' | 'VariationSettings'}`
@@ -123,26 +126,23 @@ declare global {
             | 'right'
             | 'rotate'
             | 'rowGap'
-            | `ruby${P | 'Overhang' | 'Align'}`
+            | `ruby${P | 'Overhang' | L}`
             | 'rx'
             | 'ry'
             | 'scale'
-            | `scroll${'InitialTarget' | 'Behavior' | 'MarkerGroup' | `${'Padding' | 'Margin'}${'' | Rect | LP}` | `Snap${'Align' | 'Stop' | 'Type'}` | 'TargetGroup' | `Timeline${'' | N | 'Axis'}`}`
-            | `scrollbar${C | 'Gutter' | W}`
+            | `scroll${`bar${C | 'Gutter' | W}` | 'InitialTarget' | B | 'MarkerGroup' | `${'Padding' | 'Margin'}${'' | Rect | LP}` | `Snap${L | 'Stop' | 'Type'}` | 'TargetGroup' | `Timeline${'' | N | 'Axis'}`}`
             | `shape${'ImageThreshold' | 'Margin' | 'Outside' | 'Rendering'}`
             | 'speakAs'
             | `stop${C | O}`
             | `stroke${'' | W | O | 'Miterlimit' | 'Linejoin' | 'Linecap' | 'Dashoffset' | 'Dasharray'}`
             | 'tabSize'
             | 'tableLayout'
-            | `text${'Transform' | 'SpacingTrim' | 'SizeAdjust' | 'Shadow' | 'Rendering' | 'Overflow' | 'Orientation' | 'Justify' | 'Indent' | `Emphasis${'' | P | S | C}` | `Decoration${'' | 'Thickness' | S | `Skip${'' | 'Ink'}` | 'Line' | 'Inset' | C}` | 'CombineUpright' | `Box${'' | 'Trim' | 'Edge'}` | 'Autospace' | A | `Align${'' | 'Last'}`}`
-            | `textUnderline${'Offset' | P}`
-            | `textWrap${'' | S | 'Mode'}`
+            | `text${`Wrap${'' | S | 'Mode'}` | `Underline${'Offset' | P}` |'Transform' | 'SpacingTrim' | 'SizeAdjust' | 'Shadow' | 'Rendering' | 'Overflow' | 'Orientation' | 'Justify' | 'Indent' | `Emphasis${'' | P | S | C}` | `Decoration${'' | 'Thickness' | S | `Skip${'' | 'Ink'}` | 'Line' | 'Inset' | C}` | 'CombineUpright' | `Box${'' | 'Trim' | 'Edge'}` | 'Autospace' | A | `Align${'' | 'Last'}`}`
             | 'timelineScope'
             | 'top'
             | 'touchAction'
             | `transform${'' | S | G | 'Box'}`
-            | `transition${'' | TP | 'Property' | 'Behavior'}`
+            | `transition${'' | TP | 'Property' | B}`
             | 'translate'
             | 'unicodeBidi'
             | `user${'Select' | 'Modify'}`
@@ -180,6 +180,7 @@ declare global {
         };
     }
 }
+type Primitive = string | number | boolean;
 type ToPrimitive = { [key in typeof Symbol.toPrimitive]: () => string };
 type StringResolver = string & (() => string) & ToPrimitive;
 type SelectorResolver = string & ((...modifiers: string[]) => string) & ToPrimitive;
@@ -251,19 +252,16 @@ type FontResolver = string & ((...fallbacks: any[]) => string) & ToPrimitive;
 type ContainerType =
     | ''
     | 'normal'
-    | 'inline-size'
-    | 'size'
+    | `${'inline-size' | 'size'}${'' | ' scroll-state'}`
     | 'anchored'
-    | 'scroll-state'
-    | 'inline-size scroll-state'
-    | 'size scroll-state';
+    | 'scroll-state';
 // variable
 type VariableDescription = {
     syntax?: string;
     inherits?: boolean;
-    initialValue?: string | number | boolean | null;
+    initialValue?: Primitive | null;
 };
-type VariableConfig = string | number | boolean | VariableDescription;
+type VariableConfig = Primitive | VariableDescription;
 type VariableResolver<T = any> = string &
     ((fallback?: any) => string) &
     ToPrimitive & {
@@ -341,7 +339,7 @@ export type Style = (content: EffCSS.Styles | (() => EffCSS.Styles)) => StringRe
  */
 export type Theme = <
     TVars extends Record<string, VariableConfig>,
-    TOptions extends Record<string, Record<keyof TVars, string | number | boolean>>
+    TOptions extends Record<string, Record<keyof TVars, Primitive>>
 >(config: {
     vars: TVars;
     options: TOptions;
@@ -455,6 +453,10 @@ export type Context = {
      * Dispose logic for the `using`/`Symbol.dispose`
      */
     [Symbol.dispose]: () => void;
+    /**
+     * Implicitly serialize styles
+     */
+    [Symbol.toPrimitive]: () => string;
 };
 
 // constants
@@ -1234,6 +1236,7 @@ export const context = (config: Settings): Context => {
         provider.dispose();
     };
     const getProvider = () => provider;
+    const serialize = createSerialize(getProvider);
     const ctx: Context = {
         // at-rules
         variable: createVariable(getProvider),
@@ -1248,11 +1251,12 @@ export const context = (config: Settings): Context => {
         style: createStyle(getProvider),
         theme: createTheme(getProvider),
         // advanced utils
-        serialize: createSerialize(getProvider),
+        serialize,
         getConfig: () => ({ key: provider.key }),
         clear: provider.clear,
         dispose,
-        [Symbol.dispose]: dispose
+        [Symbol.dispose]: dispose,
+        [Symbol.toPrimitive]: serialize
     };
     StyleProvider.ctxRegistry[provider.key] = new WeakRef(ctx);
     return ctx;

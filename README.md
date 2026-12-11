@@ -268,6 +268,7 @@ const btn = ctx.className({ color: 'white' });
 btn(); // 'app_6-0'
 
 ctx.serialize(); // '<style data-effcss-key="app-6" data-effcss-count="1">...</style>'
+// by the way, ctx + '' === ctx.serialize()
 ctx.clear(); // wipes styles, keeps the context usable
 ctx.dispose(); // permanently destroys the context
 ```
