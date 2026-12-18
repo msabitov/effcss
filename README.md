@@ -180,13 +180,41 @@ const grow = animation(() => ({ from: { height: size() }, to: { height: '100px' 
 grow(); // 'f_3-1'
 ```
 
-**container** — returns a container resolver, string coercion gives the `@container` rule, calling gives `name / type`:
+**container** — returns a lazy container-name resolver. It does not emit any CSS: the name is allocated on first use, and nothing is inserted into the stylesheet. String coercion gives the `@container <name>` query prefix, calling gives `name / type`. The `up`/`down` helpers build container query strings; both use range syntax by default and accept an explicit `min`/`max` syntax:
 
 ```ts
 const card = container('inline-size');
 '' + card; // '@container f_4-0'
 card(); // 'f_4-0 / inline-size'
+
+card.down(100); // '@container f_4-0 (width < 100px)'
+card.down(100, { syntax: 'max' }); // '@container f_4-0 (max-width: 100px)'
+card.up(100); // '@container f_4-0 (width > 100px)'
+card.up(100, { syntax: 'min' }); // '@container f_4-0 (min-width: 100px)'
+card.up(100, { property: 'height' }); // '@container f_4-0 (height > 100px)'
 ```
+
+Number values are treated as pixels, strings are used as-is. Without a type the container gets the `normal` type. `up` switches to the classic form only with `syntax: 'min'`, `down` only with `syntax: 'max'`; any other value falls back to range syntax.
+
+**mediaUp** and **mediaDown** — build a dictionary of media queries:
+
+```ts
+mediaUp({ s: 200, m: '40rem' });
+// { s: '@media (width > 200px)', m: '@media (width > 40rem)' }
+
+mediaDown({ s: 200, m: '40rem' });
+// { s: '@media (width < 200px)', m: '@media (width < 40rem)' }
+```
+
+Both use range syntax by default. Pass `syntax` to switch to the classic `min-*`/`max-*` form, and `property` to query the height axis:
+
+```ts
+mediaUp({ s: 200 }, { syntax: 'min' }); // { s: '@media (min-width: 200px)' }
+mediaDown({ s: 200 }, { syntax: 'max' }); // { s: '@media (max-width: 200px)' }
+mediaUp({ s: 600 }, { property: 'height' }); // { s: '@media (height > 600px)' }
+```
+
+`mediaUp` accepts only `syntax: 'min'` and `mediaDown` only `syntax: 'max'`. Passing the opposite value is not supported. Both helpers are pure and independent of the context — they never generate CSS.
 
 **font** — callable string with the bare family name and optional fallbacks:
 

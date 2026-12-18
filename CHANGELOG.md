@@ -5,6 +5,17 @@ All notable changes to [EffCSS](https://github.com/msabitov/effcss) are document
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [6.2.0] - 2026-12-18
+
+### Added
+
+- `mediaUp` and `mediaDown` utilities that turn a breakpoints config into a dictionary of `@media` queries (tests added)
+- `container` resolver now exposes `up` and `down` helpers that build `@container` queries with the same as media options (tests added)
+
+### Fixed
+
+- `variable.set()` no longer fails on hydrated variables: the `ssr` variables now use correct indexes (tests added)
+
 ## [6.1.4] - 2026-12-11
 
 ### Fixed
@@ -1136,7 +1147,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-[6.1.4]: https://github.com/msabitov/effcss
+[6.2.0]: https://github.com/msabitov/effcss
+[6.1.4]: https://github.com/msabitov/effcss/commit/3ff1560bd2eb5af38f17a1d4c0d1a4c037085a5f
 [6.1.3]: https://github.com/msabitov/effcss/commit/9fc1cd19462bed27d5d9e02cd4f5718ffdc640b5
 [6.1.2]: https://github.com/msabitov/effcss/commit/06534d6da36be3068bd3f61e23aca68c0c313931
 [6.1.1]: https://github.com/msabitov/effcss/commit/3fa2c8417bbff81e79aadeb4dd5ad61d5cab591d

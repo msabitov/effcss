@@ -14,7 +14,9 @@ import {
     setConfig,
     getConfig,
     clear,
-    getContexts
+    getContexts,
+    mediaUp,
+    mediaDown
 } from '../src/index';
 
 const EFFCSS_KEY_ATTR = 'data-effcss-key';
@@ -223,6 +225,90 @@ describe('Client-side', () => {
                 const containerAsKey = '' + myContainer;
                 expect(containerAsKey).toContain(`@container ${defGlobalKey}_4-`);
                 expect(myContainer()).toContain(`/ normal`);
+            });
+
+            test('query helpers use range syntax by default', () => {
+                const myContainer = container('inline-size');
+                const prefix = '' + myContainer;
+                const firstValue = 100;
+                const secondValue = '40rem';
+                expect(myContainer.up(firstValue)).toBe(`${prefix} (width > ${firstValue}px)`);
+                expect(myContainer.down(firstValue)).toBe(`${prefix} (width < ${firstValue}px)`);
+                expect(myContainer.up(secondValue)).toBe(`${prefix} (width > ${secondValue})`);
+                expect(myContainer.down(secondValue)).toBe(`${prefix} (width < ${secondValue})`);
+            });
+
+            test('query helpers support explicit min/max syntax', () => {
+                const myContainer = container('inline-size');
+                const prefix = '' + myContainer;
+                const value = 200;
+                expect(myContainer.up(value, { syntax: 'min' })).toBe(`${prefix} (min-width: ${value}px)`);
+                expect(myContainer.down(value, { syntax: 'max' })).toBe(`${prefix} (max-width: ${value}px)`);
+            });
+
+            test('query helpers support the height property', () => {
+                const myContainer = container('size');
+                const prefix = '' + myContainer;
+                const value = 345;
+                expect(myContainer.up(value, { property: 'height' })).toBe(`${prefix} (height > ${value}px)`);
+                expect(myContainer.down(value, { property: 'height', syntax: 'max' })).toBe(
+                    `${prefix} (max-height: ${value}px)`
+                );
+            });
+
+            test('query helpers materialize the token lazily and share it', () => {
+                const myContainer = container('inline-size');
+                // we can create query before container have been used
+                const query = myContainer.up(100);
+                const prefix = '' + myContainer;
+                expect(query).toContain(prefix);
+                expect(myContainer.down(100)).toContain(prefix);
+            });
+        });
+
+        describe('media', () => {
+            const config = { s: 200, m: '40rem' };
+
+            test('mediaUp uses range syntax by default', () => {
+                const queries = mediaUp(config);
+                expect(queries.s).toBe(`@media (width > ${config.s}px)`);
+                expect(queries.m).toBe(`@media (width > ${config.m})`);
+            });
+
+            test('mediaDown uses range syntax by default', () => {
+                const queries = mediaDown(config);
+                expect(queries.s).toBe(`@media (width < ${config.s}px)`);
+                expect(queries.m).toBe(`@media (width < ${config.m})`);
+            });
+
+            test('mediaUp supports explicit min syntax', () => {
+                const queries = mediaUp(config, { syntax: 'min' });
+                expect(queries.s).toBe(`@media (min-width: ${config.s}px)`);
+                expect(queries.m).toBe(`@media (min-width: ${config.m})`);
+            });
+
+            test('mediaDown supports explicit max syntax', () => {
+                const queries = mediaDown(config, { syntax: 'max' });
+                expect(queries.s).toBe(`@media (max-width: ${config.s}px)`);
+                expect(queries.m).toBe(`@media (max-width: ${config.m})`);
+            });
+
+            test('media helpers support the height property', () => {
+                expect(mediaUp(config, { property: 'height' }).s).toBe(`@media (height > ${config.s}px)`);
+                expect(mediaDown(config, { property: 'height' }).s).toBe(`@media (height < ${config.s}px)`);
+                expect(mediaUp(config, { property: 'height', syntax: 'min' }).s).toBe(
+                    `@media (min-height: ${config.s}px)`
+                );
+                expect(mediaDown(config, { property: 'height', syntax: 'max' }).s).toBe(
+                    `@media (max-height: ${config.s}px)`
+                );
+            });
+
+            test('media helpers are independent of the provider', () => {
+                expect(serialize()).toBe('');
+                mediaUp(config);
+                mediaDown(config);
+                expect(serialize()).toBe('');
             });
         });
 
@@ -872,6 +958,37 @@ describe('Client-side', () => {
                 expect(as).toBe(`@container ${key}_4-${counter++}`);
                 const name = as.slice('@container '.length);
                 expect(myContainer()).toBe(`${name} / normal`);
+            });
+
+            test('query helpers use range syntax by default', () => {
+                const key = getKey();
+                const ctx = createCtx({ key });
+                const myContainer = ctx.container('inline-size');
+                const prefix = '' + myContainer;
+                const value = 125;
+                expect(myContainer.up(value)).toBe(`${prefix} (width > ${value}px)`);
+                expect(myContainer.down(value)).toBe(`${prefix} (width < ${value}px)`);
+            });
+
+            test('query helpers support min/max syntax and the height property', () => {
+                const key = getKey();
+                const ctx = createCtx({ key });
+                const myContainer = ctx.container('size');
+                const prefix = '' + myContainer;
+                const value = 267;
+                expect(myContainer.up(value, { syntax: 'min', property: 'width' })).toBe(`${prefix} (min-width: ${value}px)`);
+                expect(myContainer.down(value, { syntax: 'max', property: 'height' })).toBe(`${prefix} (max-height: ${value}px)`);
+            });
+
+            test('query helpers materialize the container token', () => {
+                const key = getKey();
+                const ctx = createCtx({ key });
+                const myContainer = ctx.container('inline-size');
+                // we can create query before container have been used
+                const query = myContainer.up(100);
+                const prefix = '' + myContainer;
+                expect(query).toContain(prefix);
+                expect(myContainer.down(100)).toContain(prefix);
             });
         });
 
@@ -1529,6 +1646,39 @@ describe('Client-side', () => {
                     // clear() must remove the owning <style> element from the DOM
                     ctx.clear();
                     expect(document.head.querySelector(`style[${EFFCSS_KEY_ATTR}="${key}-2"]`)).toBeNull();
+                });
+
+                test('variable.set replaces the hydrated rule by its own index', () => {
+                    const firstValue = '1px';
+                    const secondValue = '2px';
+                    const nextFirstValue = '10px';
+                    const nextSecondValue = '20px';
+                    
+                    const key = getKey();
+                    document.head.insertAdjacentHTML(
+                        'beforeend',
+                        `<style ${EFFCSS_KEY_ATTR}="${key}-2" ${EFFCSS_COUNT_ATTR}="2">` +
+                            `@property --${key}_2-0{syntax:"*";inherits:true;initial-value:${firstValue};}` +
+                            `@property --${key}_2-1{syntax:"*";inherits:true;initial-value:${secondValue};}` +
+                        `</style>`
+                    );
+
+                    const ctx = createCtx({ key });
+                    const first = ctx.variable(firstValue);
+                    const second = ctx.variable(secondValue);
+                    // hydration
+                    first();
+                    second();
+
+                    // each call must change its own rule
+                    first.set(nextFirstValue);
+                    second.set(nextSecondValue);
+
+                    const css = ctx.serialize();
+                    expect(css).toContain(`initial-value: ${nextFirstValue};`);
+                    expect(css).toContain(`initial-value: ${nextSecondValue};`);
+                    expect(css).not.toContain(`initial-value: ${firstValue};`);
+                    expect(css).not.toContain(`initial-value: ${secondValue};`);
                 });
             });
         });

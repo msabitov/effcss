@@ -279,7 +279,19 @@ type VariableResolver<T = any> = string &
 type ThemeVars<T extends Record<string, VariableConfig>> = {
     [key in keyof T]: VariableResolver;
 };
-
+// breakpoints
+type BreakpointValue = number | string;
+type BreakpointsConfig = Record<string, BreakpointValue>;
+type BreakpointsResult<T extends BreakpointsConfig> = { [K in keyof T]: string };
+type MediaProperty = 'width' | 'height';
+type MediaUpOptions = { syntax?: 'range' | 'min'; property?: MediaProperty };
+type MediaDownOptions = { syntax?: 'range' | 'max'; property?: MediaProperty };
+type MediaUp = <T extends BreakpointsConfig>(config: T, options?: MediaUpOptions) => BreakpointsResult<T>;
+type MediaDown = <T extends BreakpointsConfig>(config: T, options?: MediaDownOptions) => BreakpointsResult<T>;
+type ContainerResolver = StringResolver & {
+    up(value: BreakpointValue, options?: MediaUpOptions): string;
+    down(value: BreakpointValue, options?: MediaDownOptions): string;
+};
 // public types
 
 /**
@@ -313,7 +325,7 @@ export type Animation = <T extends Record<string, object>>(description: T | (() 
  * @param type - container type
  * @returns Unique container token resolver
  */
-export type Container = (type?: ContainerType) => StringResolver;
+export type Container = (type?: ContainerType) => ContainerResolver;
 /**
  * Create font (@font-face)
  * @param descriptors - font config
@@ -534,6 +546,7 @@ const kebabCase = (str: string): string => {
 };
 const propVal = (prop: string, val: any) => `${kebabCase(prop)}:${'' + val};`;
 const toRadix = (num: number) => num.toString(36);
+const toLength = (value: BreakpointValue) => (typeof value === 'number' ? value + 'px' : value);
 const eachEntry = (obj: object, cb: (key: string, val: any) => any) =>
     Object.entries(obj).forEach(([key, val]) => cb(key, val));
 const prepareInitialValue = (arg: any) => (arg !== null && arg !== undefined ? `initial-value:${arg};` : '');
@@ -608,7 +621,26 @@ const checkForSideEffects = (cssContent: string, kind: string): TypeError | null
           )
         : null;
 };
-
+const mediaUpQuery = {
+    width: {
+        range: (val: string) => `@media (width > ${val})`,
+        min: (val: string) => `@media (min-width: ${val})`
+    },
+    height: {
+        range: (val: string) => `@media (height > ${val})`,
+        min: (val: string) => `@media (min-height: ${val})`
+    }
+};
+const mediaDownQuery = {
+    width: {
+        range: (val: string) => `@media (width < ${val})`,
+        max: (val: string) => `@media (max-width: ${val})`
+    },
+    height: {
+        range: (val: string) => `@media (height < ${val})`,
+        max: (val: string) => `@media (max-height: ${val})`
+    }
+};
 // Style provider
 
 class StyleProvider {
@@ -661,6 +693,7 @@ class StyleProvider {
         if (this.counters[type] > this.ssr[type]) {
             stylesheet.insertRule(this.replaceSelectors(cssText), stylesheet[CSS_RULES].length);
         }
+        return this.counters[type] - 1;
     };
 
     /**
@@ -834,7 +867,6 @@ const createVariable =
                 const name = provider.token(T_VARIABLE);
                 const cssName = '--' + name;
                 const stylesheet = provider.getStyleSheet(T_VARIABLE);
-                const ruleIndex = stylesheet[CSS_RULES].length;
                 let description: VariableDescription;
                 if (config && typeof config === 'object') description = config;
                 else description = { initialValue: config };
@@ -844,7 +876,7 @@ const createVariable =
                     `@property ${cssName} {syntax:${shortSyntax(syntax)};inherits:${inherits};${prepareInitialValue(
                         initialValue
                     )}}`;
-                provider.insert(T_VARIABLE, realize());
+                const ruleIndex = provider.insert(T_VARIABLE, realize());
                 return {
                     str: cssName,
                     call: (fallback?: any) => `var(${cssName}${fallback ? ',' + fallback : ''})`,
@@ -909,16 +941,51 @@ const createLayers =
     };
 
 const createContainer =
-    (getProvider: () => StyleProvider): Container =>
-    (containerType) =>
-        atRule<StringResolver>(() => {
-            const provider = getProvider();
-            const name = provider.token(T_CONTAINER);
-            const type = containerType || 'normal';
-            const call = () => name + ` / ${type}`;
-            const str = `@container ${name}`;
-            return { call, str };
-        });
+    (getProvider: GetProvider): Container =>
+    (containerType) => {
+        let name: string | null = null;
+        let selector: string | null = null;
+        const getName = () => name ?? (name = getProvider().token(T_CONTAINER));
+        const getSelector = () => selector ?? (selector = `@container ${getName()}`);
+        const type = containerType || 'normal';
+
+        const resolver = (() => `${getName()} / ${type}`) as ContainerResolver;
+        resolver[Symbol.toPrimitive] = () => getSelector();
+
+        resolver.up = (value, options) => {
+            const prefix = getSelector();
+            const property = options?.property ?? 'width';
+            const length = toLength(value);
+            return options?.syntax === 'min'
+                ? `${prefix} (min-${property}: ${length})`
+                : `${prefix} (${property} > ${length})`;
+        };
+
+        resolver.down = (value, options) => {
+            const prefix = getSelector();
+            const property = options?.property ?? 'width';
+            const length = toLength(value);
+            return options?.syntax === 'max'
+                ? `${prefix} (max-${property}: ${length})`
+                : `${prefix} (${property} < ${length})`;
+        };
+
+        return resolver;
+    };
+
+const createMedia = <T extends BreakpointsConfig>(
+    query: Record<'width' | 'height', Record<string, (val: string) => string>>,
+    config: T,
+    options: MediaUpOptions | MediaDownOptions = {}
+): BreakpointsResult<T> => {
+    const { syntax = 'range', property = 'width' } = options;
+    const template = query[property][syntax];
+    const result = {} as BreakpointsResult<T>;
+    for (const [key, val] of Object.entries(config)) {
+        (result as Record<string, string>)[key] = template(toLength(val));
+    }
+    return result;
+};
 
 const createFont =
     (getProvider: () => StyleProvider): Font =>
@@ -1133,13 +1200,41 @@ export const animation: Animation = (config) => /*#__PURE__*/ createAnimation(ge
 /**
  * Create container (@container)
  * @param type - container type
- * @returns Unique container token resolver
+ * @returns Unique container token resolver with query helpers
  * @example
  * const card = container('inline-size');
  * '' + card; // '@container f_4-0'
- * card(); // f_4-0 / inline-size
+ * card(); // 'f_4-0 / inline-size'
+ * card.up(100); // '@container f_4-0 (width > 100px)'
+ * card.up(100, { syntax: 'min' }); // '@container f_4-0 (min-width: 100px)'
+ * card.down(100); // '@container f_4-0 (width < 100px)'
+ * card.down(100, { syntax: 'max' }); // '@container f_4-0 (max-width: 100px)'
  */
 export const container: Container = (config) => /*#__PURE__*/ createContainer(getGlobalProvider)(config);
+/**
+ * Create desktop-first media queries (@media)
+ * @param config - breakpoints
+ * @param options - media query options
+ * @returns Media queries dictionary
+ * @example
+ * const queries = mediaDown({ s: 200, m: 400 });
+ * queries.s; // '@media (width < 200px)'
+ * mediaDown({ s: 200 }, { syntax: 'max' }).s; // '@media (max-width: 200px)'
+ */
+export const mediaDown: MediaDown = <T extends BreakpointsConfig>(config: T, options?: MediaDownOptions) =>
+    /*#__PURE__*/ createMedia(mediaDownQuery, config, options);
+/**
+ * Create mobile-first media queries (@media)
+ * @param config - breakpoints
+ * @param options - media query options
+ * @returns Media queries dictionary
+ * @example
+ * const queries = mediaUp({ s: 200, m: 400 });
+ * queries.m; // '@media (width > 400px)'
+ * mediaUp({ s: 200 }, { syntax: 'min' }).s; // '@media (min-width: 200px)'
+ */
+export const mediaUp: MediaUp = <T extends BreakpointsConfig>(config: T, options?: MediaUpOptions) =>
+    /*#__PURE__*/ createMedia(mediaUpQuery, config, options);
 /**
  * Create font (@font-face)
  * @param config - font config
