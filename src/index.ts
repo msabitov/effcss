@@ -28,14 +28,14 @@ declare global {
         type SB = W | H | `${LD}Size`;
         type CIS = 'Content' | 'Items' | 'Self';
         type ABI = 'After' | 'Before' | 'Inside';
-        type SSRO = 'Source' | 'Slice' | 'Repeat' | 'Outset'; 
+        type SSRO = 'Source' | 'Slice' | 'Repeat' | 'Outset';
         type PK =
             | `accent${C}`
             | `align${CIS}`
             | 'alignmentBaseline'
             | 'all'
             | `anchor${N | 'Scope'}`
-            | `animation${'' | TP | 'Composition'| D | 'FillMode' | 'IteractionCount' | N | 'PlayState' | `Range${LSO}` | 'Timeline' | ''}`
+            | `animation${'' | TP | 'Composition' | D | 'FillMode' | 'IteractionCount' | N | 'PlayState' | `Range${LSO}` | 'Timeline' | ''}`
             | 'appearance'
             | 'aspectRatio'
             | 'backdropFilter'
@@ -137,7 +137,7 @@ declare global {
             | `stroke${'' | W | O | 'Miterlimit' | 'Linejoin' | 'Linecap' | 'Dashoffset' | 'Dasharray'}`
             | 'tabSize'
             | 'tableLayout'
-            | `text${`Wrap${'' | S | 'Mode'}` | `Underline${'Offset' | P}` |'Transform' | 'SpacingTrim' | 'SizeAdjust' | 'Shadow' | 'Rendering' | 'Overflow' | 'Orientation' | 'Justify' | 'Indent' | `Emphasis${'' | P | S | C}` | `Decoration${'' | 'Thickness' | S | `Skip${'' | 'Ink'}` | 'Line' | 'Inset' | C}` | 'CombineUpright' | `Box${'' | 'Trim' | 'Edge'}` | 'Autospace' | A | `Align${'' | 'Last'}`}`
+            | `text${`Wrap${'' | S | 'Mode'}` | `Underline${'Offset' | P}` | 'Transform' | 'SpacingTrim' | 'SizeAdjust' | 'Shadow' | 'Rendering' | 'Overflow' | 'Orientation' | 'Justify' | 'Indent' | `Emphasis${'' | P | S | C}` | `Decoration${'' | 'Thickness' | S | `Skip${'' | 'Ink'}` | 'Line' | 'Inset' | C}` | 'CombineUpright' | `Box${'' | 'Trim' | 'Edge'}` | 'Autospace' | A | `Align${'' | 'Last'}`}`
             | 'timelineScope'
             | 'top'
             | 'touchAction'
@@ -249,12 +249,7 @@ type FontConfig = {
 };
 type FontResolver = string & ((...fallbacks: any[]) => string) & ToPrimitive;
 // container
-type ContainerType =
-    | ''
-    | 'normal'
-    | `${'inline-size' | 'size'}${'' | ' scroll-state'}`
-    | 'anchored'
-    | 'scroll-state';
+type ContainerType = '' | 'normal' | `${'inline-size' | 'size'}${'' | ' scroll-state'}` | 'anchored' | 'scroll-state';
 // variable
 type VariableDescription = {
     syntax?: string;
@@ -286,10 +281,22 @@ type BreakpointsResult<T extends BreakpointsConfig> = { [K in keyof T]: string }
 type MediaProperty = 'width' | 'height';
 type MediaUpOptions = { syntax?: 'range' | 'min'; property?: MediaProperty };
 type MediaDownOptions = { syntax?: 'range' | 'max'; property?: MediaProperty };
+type SizeConditions = Record<MediaProperty, Record<string, string>>;
+type MediaQueries = Record<MediaProperty, Record<string, (val: string) => string>>;
 type MediaUp = <T extends BreakpointsConfig>(config: T, options?: MediaUpOptions) => BreakpointsResult<T>;
 type MediaDown = <T extends BreakpointsConfig>(config: T, options?: MediaDownOptions) => BreakpointsResult<T>;
 type ContainerResolver = StringResolver & {
+    /**
+     * Create mobile-first container queries
+     * @param value - breakpoint value
+     * @param options - breakpoint options
+     */
     up(value: BreakpointValue, options?: MediaUpOptions): string;
+    /**
+     * Create desktop-first container queries
+     * @param value - breakpoint value
+     * @param options - breakpoint options
+     */
     down(value: BreakpointValue, options?: MediaDownOptions): string;
 };
 // public types
@@ -500,6 +507,9 @@ const LENGTH = 'length';
 const TRANSFORM = 'transform';
 const PERCENTAGE = 'percentage';
 const NUMBER = 'number';
+const WIDTH = 'width';
+const HEIGHT = 'height';
+const RANGE = 'range';
 const DEF_COUNTERS = {
     [T_LAYER]: 0,
     [T_FONT]: 0,
@@ -621,26 +631,32 @@ const checkForSideEffects = (cssContent: string, kind: string): TypeError | null
           )
         : null;
 };
-const mediaUpQuery = {
-    width: {
-        range: (val: string) => `@media (width > ${val})`,
-        min: (val: string) => `@media (min-width: ${val})`
-    },
-    height: {
-        range: (val: string) => `@media (height > ${val})`,
-        min: (val: string) => `@media (min-height: ${val})`
-    }
+const minSize = (property: string) => `min-${property}:`;
+const maxSize = (property: string) => `max-${property}:`;
+const sizeUp = (property: string) => property + ' >';
+const sizeDown = (property: string) => property + ' <';
+const upConditions: SizeConditions = {
+    [WIDTH]: { [RANGE]: sizeUp(WIDTH), min: minSize(WIDTH) },
+    [HEIGHT]: { [RANGE]: sizeUp(HEIGHT), min: minSize(HEIGHT) }
 };
-const mediaDownQuery = {
-    width: {
-        range: (val: string) => `@media (width < ${val})`,
-        max: (val: string) => `@media (max-width: ${val})`
-    },
-    height: {
-        range: (val: string) => `@media (height < ${val})`,
-        max: (val: string) => `@media (max-height: ${val})`
-    }
+const downConditions: SizeConditions = {
+    [WIDTH]: { [RANGE]: sizeDown(WIDTH), max: maxSize(WIDTH) },
+    [HEIGHT]: { [RANGE]: sizeDown(HEIGHT), max: maxSize(HEIGHT) }
 };
+const mediaQuery = (condition: string) => (val: string) => `@media (${condition} ${val})`;
+const toMediaQuery = (conditions: SizeConditions): MediaQueries =>
+    Object.entries(conditions).reduce((queries, [property, syntaxes]) => {
+        queries[property as MediaProperty] = Object.entries(syntaxes).reduce(
+            (templates, [syntax, condition]) => {
+                templates[syntax] = mediaQuery(condition);
+                return templates;
+            },
+            {} as Record<string, (val: string) => string>
+        );
+        return queries;
+    }, {} as MediaQueries);
+const mediaUpQuery = toMediaQuery(upConditions);
+const mediaDownQuery = toMediaQuery(downConditions);
 // Style provider
 
 class StyleProvider {
@@ -952,39 +968,25 @@ const createContainer =
         const resolver = (() => `${getName()} / ${type}`) as ContainerResolver;
         resolver[Symbol.toPrimitive] = () => getSelector();
 
-        resolver.up = (value, options) => {
-            const prefix = getSelector();
-            const property = options?.property ?? 'width';
-            const length = toLength(value);
-            return options?.syntax === 'min'
-                ? `${prefix} (min-${property}: ${length})`
-                : `${prefix} (${property} > ${length})`;
-        };
-
-        resolver.down = (value, options) => {
-            const prefix = getSelector();
-            const property = options?.property ?? 'width';
-            const length = toLength(value);
-            return options?.syntax === 'max'
-                ? `${prefix} (max-${property}: ${length})`
-                : `${prefix} (${property} < ${length})`;
-        };
+        resolver.up = (value, options) =>
+            `${getSelector()} (${upConditions[options?.property ?? WIDTH][options?.syntax ?? RANGE]} ${toLength(value)})`;
+        resolver.down = (value, options) =>
+            `${getSelector()} (${downConditions[options?.property ?? WIDTH][options?.syntax ?? RANGE]} ${toLength(value)})`;
 
         return resolver;
     };
 
 const createMedia = <T extends BreakpointsConfig>(
-    query: Record<'width' | 'height', Record<string, (val: string) => string>>,
+    query: MediaQueries,
     config: T,
     options: MediaUpOptions | MediaDownOptions = {}
 ): BreakpointsResult<T> => {
-    const { syntax = 'range', property = 'width' } = options;
+    const { syntax = RANGE, property = WIDTH } = options;
     const template = query[property][syntax];
-    const result = {} as BreakpointsResult<T>;
-    for (const [key, val] of Object.entries(config)) {
-        (result as Record<string, string>)[key] = template(toLength(val));
-    }
-    return result;
+    return Object.entries(config).reduce((acc, [key, val]) => {
+        (acc as Record<string, string>)[key] = template(toLength(val));
+        return acc;
+    }, {} as BreakpointsResult<T>);
 };
 
 const createFont =

@@ -5,6 +5,17 @@ All notable changes to [EffCSS](https://github.com/msabitov/effcss) are document
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [6.2.1] - 2026-12-25
+
+### Fixed
+
+- `tsc --noEmit` no longer fails on the `BufferEncoding` declarations of `vitest` browser types (`skipLibCheck` enabled)
+
+### Changed
+
+- container resolver `up`/`down` methods are now documented with JSDoc
+- minor fixes for code duplication
+
 ## [6.2.0] - 2026-12-18
 
 ### Added
@@ -1147,7 +1158,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-[6.2.0]: https://github.com/msabitov/effcss
+[6.2.1]: https://github.com/msabitov/effcss
+[6.2.0]: https://github.com/msabitov/effcss/commit/6a28c2b5a257adea805abece70fe7fd73ea5b186
 [6.1.4]: https://github.com/msabitov/effcss/commit/3ff1560bd2eb5af38f17a1d4c0d1a4c037085a5f
 [6.1.3]: https://github.com/msabitov/effcss/commit/9fc1cd19462bed27d5d9e02cd4f5718ffdc640b5
 [6.1.2]: https://github.com/msabitov/effcss/commit/06534d6da36be3068bd3f61e23aca68c0c313931

@@ -15,7 +15,8 @@
         "declarationDir": "./dist/types",
         "strictPropertyInitialization": false,
         "lib": ["esnext", "DOM", "dom.iterable"],
-        "types": ["@vitest/browser/matchers"]
+        "types": ["@vitest/browser/matchers"],
+        "skipLibCheck": true
     },
     "exclude": ["node_modules", "dist", "tests", "bench", "vitest.config.ts"]
 }

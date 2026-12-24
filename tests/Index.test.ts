@@ -976,8 +976,12 @@ describe('Client-side', () => {
                 const myContainer = ctx.container('size');
                 const prefix = '' + myContainer;
                 const value = 267;
-                expect(myContainer.up(value, { syntax: 'min', property: 'width' })).toBe(`${prefix} (min-width: ${value}px)`);
-                expect(myContainer.down(value, { syntax: 'max', property: 'height' })).toBe(`${prefix} (max-height: ${value}px)`);
+                expect(myContainer.up(value, { syntax: 'min', property: 'width' })).toBe(
+                    `${prefix} (min-width: ${value}px)`
+                );
+                expect(myContainer.down(value, { syntax: 'max', property: 'height' })).toBe(
+                    `${prefix} (max-height: ${value}px)`
+                );
             });
 
             test('query helpers materialize the container token', () => {
@@ -1610,7 +1614,7 @@ describe('Client-side', () => {
                 expect(ctx.serialize()).toContain(`${key}_6-0`);
             });
 
-            test('if context WeakRef is empty then it is not in `getContexts()` output' , () => {
+            test('if context WeakRef is empty then it is not in `getContexts()` output', () => {
                 let isRemoved = false;
                 class MockWeakRef {
                     target = undefined;
@@ -1620,7 +1624,7 @@ describe('Client-side', () => {
                     deref() {
                         return isRemoved ? undefined : this.target;
                     }
-                };
+                }
                 vi.stubGlobal('WeakRef', MockWeakRef);
                 const key = getKey();
                 createCtx({ key });
@@ -1653,14 +1657,14 @@ describe('Client-side', () => {
                     const secondValue = '2px';
                     const nextFirstValue = '10px';
                     const nextSecondValue = '20px';
-                    
+
                     const key = getKey();
                     document.head.insertAdjacentHTML(
                         'beforeend',
                         `<style ${EFFCSS_KEY_ATTR}="${key}-2" ${EFFCSS_COUNT_ATTR}="2">` +
                             `@property --${key}_2-0{syntax:"*";inherits:true;initial-value:${firstValue};}` +
                             `@property --${key}_2-1{syntax:"*";inherits:true;initial-value:${secondValue};}` +
-                        `</style>`
+                            `</style>`
                     );
 
                     const ctx = createCtx({ key });
