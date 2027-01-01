@@ -487,7 +487,6 @@ const T_CONTAINER = 4;
 const T_ID = 5;
 const T_CLASS = 6;
 const T_CUSTOM = 7;
-const T_ORDER = [T_LAYER, T_FONT, T_VARIABLE, T_ANIMATION, T_CONTAINER, T_ID, T_CLASS, T_CUSTOM];
 const TOKEN_GUARD = /_[0-7]-[0-9a-z]+/;
 const SELECTOR_PREFIX: Record<string, string> = {
     [T_ID]: '#',
@@ -672,10 +671,118 @@ class StyleProvider {
     ssr: Record<number, number> = { ...DEF_COUNTERS };
     // client rules counters
     counters: Record<number, number> = { ...DEF_COUNTERS };
-    // global stylesheets
-    stylesheets: Partial<Record<number, EffCSSStyleSheet>> = {};
+    // global stylesheets in creation order
+    stylesheets: Map<number, EffCSSStyleSheet> = new Map();
+    // tag env
+    tagEnv = {
+        create: (type: number): EffCSSStyleSheet => {
+            const doc = globalThis.document!;
+            const element = doc.createElement('style');
+            element.setAttribute(KEY_ATTR, this.key + DASH + type);
+            element.setAttribute(COUNT_ATTR, '0');
+            doc.head.appendChild(element);
+            return element.sheet as unknown as EffCSSStyleSheet;
+        },
+        clear:  () => {
+            this.stylesheets.forEach((stylesheet) => {
+                const owner = stylesheet.ownerNode as HTMLElement | null;
+                if (owner?.parentNode) owner.parentNode.removeChild(owner);
+            });
+            this.reset();
+        }
+    };
+    // virtual env
+    ssrEnv = {
+        create: (): EffCSSStyleSheet => ({
+            ownerNode: null,
+            disabled: false,
+            [CSS_RULES]: [{ cssText: '' }],
+            insertRule(cssText: string, index: number) {
+                (this[CSS_RULES] as object[]).splice(index, 0, {
+                    cssText
+                });
+                return index;
+            },
+            deleteRule(index: number) {
+                (this[CSS_RULES] as object[]).splice(index, 1);
+            }
+        }),
+        clear: () => this.reset()
+    };
+    // js env
+    jsEnv = {
+        create: (type: number): EffCSSStyleSheet => {
+            const adopted = globalThis.document!.adoptedStyleSheets;
+            const stylesheet = new globalThis.CSSStyleSheet();
+            adopted.push(stylesheet as CSSStyleSheet);
+            return stylesheet as unknown as EffCSSStyleSheet;
+        },
+        clear: () => {
+            const adopted = globalThis.document?.adoptedStyleSheets;
+            this.stylesheets.forEach((stylesheet) => {
+                if (adopted) {
+                    const idx = adopted.indexOf(stylesheet as CSSStyleSheet);
+                    if (idx !== -1) adopted.splice(idx, 1);
+                }
+                // lazy-hydrated <style> element, if any
+                const owner = stylesheet.ownerNode as HTMLElement | null;
+                if (owner?.parentNode) owner.parentNode.removeChild(owner);
+            });
+            this.reset();
+        }
+    };
+    // provider env
+    env: {
+        create: (type: number) => EffCSSStyleSheet;
+        clear: () => void;
+    };
+
+    constructor(config: Settings) {
+        const { key = DEFAULT_KEY } = config;
+        validateKey(key);
+        // key may be claimed by the global provider or by an existing context
+        if (
+            (globalProvider && globalProvider !== this && globalProvider.key === key) ||
+            Object.hasOwn(StyleProvider.ctxRegistry, key)
+        )
+            throw new Error(`${LIBRARY}: key "${key}" is already in use by another context.`);
+        this.key = key;
+        this.replacers = makeReplacers(key);
+        // adopt preloaded server tags once, in DOM order (creation order)
+        const doc = globalThis.document;
+        if (doc) {
+            const prefix = key + DASH;
+            const elements = doc.head.querySelectorAll(`[${KEY_ATTR}^="${prefix}"]`);
+            elements.forEach((element) => {
+                const value = element.getAttribute(KEY_ATTR) ?? '';
+                const suffix = value.slice(prefix.length);
+                if (!/^\d+$/.test(suffix)) return;
+                const type = Number(suffix);
+                const sheet = (element as HTMLStyleElement).sheet;
+                if (sheet) {
+                    this.stylesheets.set(type, sheet as unknown as EffCSSStyleSheet);
+                    this.ssr[type] = Number(element.getAttribute(COUNT_ATTR));
+                }
+            });
+        }
+        const hydrated = this.stylesheets.size > 0;
+        this.env = !globalThis.CSSStyleSheet
+            ? this.ssrEnv
+            : hydrated
+              ? this.tagEnv
+              : this.jsEnv;
+    }
 
     // methods
+
+    /*
+     * Reset stylesheets map and counters
+     */
+    reset = () => {
+        this.stylesheets.clear();
+        this.counters = { ...DEF_COUNTERS };
+        this.ssr = { ...DEF_COUNTERS };
+    };
 
     /**
      * Increment counter
@@ -715,26 +822,7 @@ class StyleProvider {
     /**
      * Clear context
      */
-    clear = () => {
-        const doc = globalThis.document;
-        const adopted = doc?.adoptedStyleSheets;
-        T_ORDER.forEach((type) => {
-            const stylesheet = this.stylesheets[type];
-            if (stylesheet) {
-                // remove constructable from adoptedStyleSheets
-                if (adopted) {
-                    const idx = adopted.indexOf(stylesheet as CSSStyleSheet);
-                    if (idx !== -1) adopted.splice(idx, 1);
-                }
-                // remove the owning <style> element, if exists
-                const owner = stylesheet.ownerNode as HTMLElement | null;
-                if (owner?.parentNode) owner.parentNode.removeChild(owner);
-                delete this.stylesheets[type];
-            }
-        });
-        this.counters = { ...DEF_COUNTERS };
-        this.ssr = { ...DEF_COUNTERS };
-    };
+    clear = () => this.env.clear();
 
     /**
      * Permanently destroy the context
@@ -749,7 +837,7 @@ class StyleProvider {
      * Get the stylesheet via a type
      */
     getStyleSheet = (type: number) => {
-        let stylesheet = this.stylesheets[type];
+        let stylesheet = this.stylesheets.get(type);
         if (!stylesheet) {
             if (this.disposed) throw Error(`${LIBRARY}: context was already disposed.`);
             const value = this.key + DASH + type;
@@ -758,26 +846,8 @@ class StyleProvider {
             ) as null | HTMLStyleElement;
             stylesheet = element?.sheet as unknown as EffCSSStyleSheet;
             if (stylesheet) this.ssr[type] = Number(element?.getAttribute(COUNT_ATTR));
-            else if (!globalThis.CSSStyleSheet) {
-                stylesheet = {
-                    ownerNode: null,
-                    disabled: false,
-                    [CSS_RULES]: [{ cssText: '' }],
-                    insertRule(cssText: string, index: number) {
-                        (this[CSS_RULES] as object[]).splice(index, 0, {
-                            cssText
-                        });
-                        return index;
-                    },
-                    deleteRule(index: number) {
-                        (this[CSS_RULES] as object[]).splice(index, 1);
-                    }
-                };
-            } else {
-                stylesheet = new globalThis.CSSStyleSheet();
-                globalThis.document.adoptedStyleSheets.push(stylesheet as CSSStyleSheet);
-            }
-            this.stylesheets[type] = stylesheet;
+            else stylesheet = this.env.create(type);
+            this.stylesheets.set(type, stylesheet);
         }
         return stylesheet;
     };
@@ -794,19 +864,6 @@ const validateKey = (key: string): void => {
         throw new TypeError(
             `${LIBRARY}: invalid key "${key}". Key must start with a letter and contain only letters, digits, '_' or '-'.`
         );
-};
-
-const configureProvider = (provider: StyleProvider, config: Settings): void => {
-    const { key = provider.key } = config;
-    validateKey(key);
-    // key may be claimed by the global provider or by an existing context
-    if (
-        (globalProvider && globalProvider !== provider && globalProvider.key === key) ||
-        Object.hasOwn(StyleProvider.ctxRegistry, key)
-    )
-        throw new Error(`${LIBRARY}: key "${key}" is already in use by another context.`);
-    provider.key = key;
-    provider.replacers = makeReplacers(key);
 };
 
 /**
@@ -1067,21 +1124,15 @@ const createSerialize =
     (getProvider: () => StyleProvider): (() => string) =>
     (): string => {
         const provider = getProvider();
-        return (Object.entries(provider.stylesheets) as unknown as [number, EffCSSStyleSheet | undefined][]).reduce(
-            (acc, [type, stylesheet]) => {
-                if (stylesheet && !stylesheet.disabled) {
-                    const key = provider.key + DASH + type;
-                    return (
-                        acc +
-                        `<style ${KEY_ATTR}="${key}" ${COUNT_ATTR}="${provider.counters[type]}">${[
-                            ...stylesheet[CSS_RULES]
-                        ].reduce((acc, rule) => acc + rule.cssText, '')}</style>`
-                    );
-                }
-                return acc;
-            },
-            ''
-        );
+        let acc = '';
+        provider.stylesheets.forEach((stylesheet, type) => {
+            if (stylesheet.disabled) return;
+            const css = [...stylesheet[CSS_RULES]].reduce((acc, rule) => acc + rule.cssText, '');
+            if (!css) return;
+            const key = provider.key + DASH + type;
+            acc += `<style ${KEY_ATTR}="${key}" ${COUNT_ATTR}="${provider.counters[type]}">${css}</style>`;
+        });
+        return acc;
     };
 
 const createTheme =
@@ -1143,8 +1194,7 @@ let globalConfig: Settings = { key: DEFAULT_KEY };
 let globalProvider: StyleProvider | undefined;
 const getGlobalProvider = () => {
     if (!globalProvider) {
-        globalProvider = new StyleProvider();
-        configureProvider(globalProvider, globalConfig);
+        globalProvider = new StyleProvider(globalConfig);
     }
     return globalProvider;
 };
@@ -1325,8 +1375,7 @@ export const getConfig = (): Settings => (globalProvider ? { key: globalProvider
  * ctx.className({ color: 'red' }); // f_6-0
  */
 export const context = (config: Settings): Context => {
-    const provider = new StyleProvider();
-    configureProvider(provider, config);
+    const provider = new StyleProvider(config);
     // dispose removes the reference from the registry
     const dispose = () => {
         delete StyleProvider.ctxRegistry[provider.key];

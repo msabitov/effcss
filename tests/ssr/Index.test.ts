@@ -131,6 +131,22 @@ describe('Server-side (SSR):', () => {
             expect(ctx + '').toBe(html);
         });
 
+        test('serialize follows creation order', () => {
+            const key = getKey();
+            const ctx = context({ key });
+            // materialize style() before className()
+            ctx.style(() => ({ body: { margin: '0' } }))();
+            const token = ctx.className(() => ({ color: 'red' }))();
+
+            const html = ctx.serialize();
+            const styleIdx = html.indexOf(`body`);
+            const classIdx = html.indexOf(token);
+
+            expect(styleIdx).toBeGreaterThanOrEqual(0);
+            expect(classIdx).toBeGreaterThanOrEqual(0);
+            expect(styleIdx).toBeLessThan(classIdx);
+        });
+
         test('variable set() updates the serialized @property rule', () => {
             const key = getKey();
             const ctx = context({ key });

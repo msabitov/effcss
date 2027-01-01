@@ -20,6 +20,8 @@
 
 EffCSS is a self-confident CSS-in-TS library based only on the browser APIs. Use the full power of JS and TS to create styles.
 
+> **Note:** EffCSS is **a runtime library**. If you're looking for **a zero runtime tool** with similar API - try [CSS-Zero](https://effnd.tech/css-zero/)
+
 ## Some features
 
 - zero-dependency,

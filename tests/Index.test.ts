@@ -743,6 +743,24 @@ describe('Client-side', () => {
                 variable('24px')();
                 expect(serialize()).not.toContain(`="${defGlobalKey}-2"`);
             });
+
+            test('adoptedStyleSheets follow creation order', () => {
+                // materialize style() before className()
+                style(() => ({ body: { margin: '0' } }))();
+                const token = className({ color: 'red' })();
+
+                const adopted = document.adoptedStyleSheets;
+                const classIdx = adopted.findIndex((sheet) =>
+                    [...sheet.cssRules].some((rule) => rule.cssText.includes(`.${token}`))
+                );
+                const styleIdx = adopted.findIndex((sheet) =>
+                    [...sheet.cssRules].some((rule) => rule.cssText.includes('body'))
+                );
+
+                expect(classIdx).toBeGreaterThanOrEqual(0);
+                expect(styleIdx).toBeGreaterThanOrEqual(0);
+                expect(styleIdx).toBeLessThan(classIdx);
+            });
         });
     });
 
